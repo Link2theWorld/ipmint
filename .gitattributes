@@ -1,0 +1,2 @@
+# Keep LF everywhere: gofmt, the Makefile and shell snippets break with CRLF.
+* text=auto eol=lf

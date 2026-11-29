@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//go:build linux || darwin
+
+package render
+
+import (
+	"os"
+	"syscall"
+	"unsafe"
+)
+
+// prepareTerminal reports whether f is a terminal that accepts ANSI colours.
+func prepareTerminal(f *os.File) bool {
+	return terminalWidth(f) > 0 && os.Getenv("TERM") != "dumb"
+}
+
+// terminalWidth returns the terminal width in columns, or 0 when f is not a
+// terminal.
+func terminalWidth(f *os.File) int {
+	var ws struct{ Row, Col, X, Y uint16 }
+	_, _, errno := syscall.Syscall(syscall.SYS_IOCTL, f.Fd(), uintptr(syscall.TIOCGWINSZ), uintptr(unsafe.Pointer(&ws)))
+	if errno != 0 {
+		return 0
+	}
+	return int(ws.Col)
+}
