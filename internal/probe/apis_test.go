@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -19,12 +20,23 @@ import (
 // routes serves canned bodies keyed by a substring of the request URL.
 func routes(t *testing.T, m map[string]string) *httptest.Server {
 	t.Helper()
+	// Longest key first, so "/v2/8.8.8.8" is never shadowed by "/8.8.8.8".
+	keys := make([]string, 0, len(m))
+	for key := range m {
+		keys = append(keys, key)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		if len(keys[i]) != len(keys[j]) {
+			return len(keys[i]) > len(keys[j])
+		}
+		return keys[i] < keys[j]
+	})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		full := r.URL.String()
-		for key, body := range m {
+		for _, key := range keys {
 			if strings.Contains(full, key) {
 				w.Header().Set("Content-Type", "application/json")
-				_, _ = io.WriteString(w, body)
+				_, _ = io.WriteString(w, m[key])
 				return
 			}
 		}
