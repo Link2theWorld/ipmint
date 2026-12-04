@@ -236,3 +236,9 @@ type Prober interface {
 
 [GPL-3.0-or-later](LICENSE). ipmint is an independent, from-scratch
 implementation and contains no code from other IP checking scripts.
+
+## 联系 · Contact
+
+问题和建议请提 [Issue](https://github.com/Link2theWorld/ipmint/issues)，也欢迎 Pull Request；其他事情请发邮件到 [i@fand.dev](mailto:i@fand.dev)。
+
+Questions and suggestions: open an [issue](https://github.com/Link2theWorld/ipmint/issues); pull requests are welcome. Anything else: [i@fand.dev](mailto:i@fand.dev).
